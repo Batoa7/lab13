@@ -1,0 +1,61 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/battumur/Documents/F.CSA313/lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, hypothesis-6.170.36, cov-7.1.0
+collected 61 items
+
+tests_ai2/test_calc.py ................................................. [ 80%]
+.........FFF                                                             [100%]
+
+=================================== FAILURES ===================================
+______________ test_total_score_lab_above_spec_maximum_raises[41] ______________
+
+lab = 41
+
+    @pytest.mark.parametrize("lab", [41, 45, 50])
+    def test_total_score_lab_above_spec_maximum_raises(lab):
+        # Spec: lab is 0-40. The module currently accepts values up to 50.
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:159: Failed
+______________ test_total_score_lab_above_spec_maximum_raises[45] ______________
+
+lab = 45
+
+    @pytest.mark.parametrize("lab", [41, 45, 50])
+    def test_total_score_lab_above_spec_maximum_raises(lab):
+        # Spec: lab is 0-40. The module currently accepts values up to 50.
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:159: Failed
+______________ test_total_score_lab_above_spec_maximum_raises[50] ______________
+
+lab = 50
+
+    @pytest.mark.parametrize("lab", [41, 45, 50])
+    def test_total_score_lab_above_spec_maximum_raises(lab):
+        # Spec: lab is 0-40. The module currently accepts values up to 50.
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:159: Failed
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai2-before.json
+=========================== short test summary info ============================
+FAILED tests_ai2/test_calc.py::test_total_score_lab_above_spec_maximum_raises[41]
+FAILED tests_ai2/test_calc.py::test_total_score_lab_above_spec_maximum_raises[45]
+FAILED tests_ai2/test_calc.py::test_total_score_lab_above_spec_maximum_raises[50]
+========================= 3 failed, 58 passed in 0.74s =========================
