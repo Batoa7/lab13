@@ -165,7 +165,7 @@ def test_total_score_field_out_of_range_raises(field, att, lab, quiz1, quiz2, ex
 
 ### Улаан тестүүдийн ангилал (спецификацитай тулгасан)
 
-| Тест | Алдааны мөр | Аль нь буруу? | Юу хийсэн |
+| Тест | Алдааны мөр (`results/pytest-ai*-before.txt`-ээс, xfail нэмэхээс өмнөх мөрийн дугаар) | Аль нь буруу? | Юу хийсэн |
 |---|---|---|---|
 | AI1 `test_total_score_out_of_range_raises[lab-40.01]` | `tests_ai1/test_calc.py:193` DID NOT RAISE ValueError | **Код** (спек: лаб 0-40, код `lab > 50`) | устгаагүй, `pytest.param(..., marks=XFAIL_LAB_BUG)` — `xfail(strict=True)` |
 | AI1 `test_total_score_out_of_range_raises[lab-41]` | `tests_ai1/test_calc.py:193` DID NOT RAISE | **Код** | `xfail(strict=True)` |
