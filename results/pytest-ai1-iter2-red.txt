@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/battumur/Documents/F.CSA313/lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, hypothesis-6.170.36, cov-7.1.0
+collected 158 items
+
+tests_ai1/test_calc_iter2.py ........................................... [ 27%]
+.....................................................................F.. [ 72%]
+........................................xxx                              [100%]
+
+=================================== FAILURES ===================================
+______________ test_total_score_float_just_above_max_raises[lab] _______________
+
+field = 'lab'
+
+    @pytest.mark.parametrize("field", list(_LIMITS))
+    def test_total_score_float_just_above_max_raises(field):
+        args = dict(_MID, **{field: _LIMITS[field] + 0.001})
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_iter2.py:152: Failed
+=========================== short test summary info ============================
+FAILED tests_ai1/test_calc_iter2.py::test_total_score_float_just_above_max_raises[lab]
+=================== 1 failed, 154 passed, 3 xfailed in 0.55s ===================

@@ -139,3 +139,56 @@ def test_total_score_field_out_of_range_raises(field, att, lab, quiz1, quiz2, ex
 | Тест | Line % | Branch % |
 |---|---|---|
 | 15 passed, 1 xfailed | 39/39 = **100.0%** | 30/30 = **100.0%** |
+
+---
+
+## Хэсэг C: LLM — хоёр AI-гийн уралдаан
+
+| | AI 1 | AI 2 |
+|---|---|---|
+| Загвар | **Claude Opus 5.5** (`claude-opus-5-5`) | **Claude Haiku 5.5** (`claude-haiku-5-5`) |
+| Хэрэгсэл | Claude Code — тусдаа агент, зөвхөн `calc.py`-г уншина | Claude Code — тусдаа агент, зөвхөн `calc.py`-г уншина |
+| Prompt | `prompts/ai1.md` | `prompts/ai2.md` |
+| Тестүүд | `tests_ai1/test_calc.py`, `tests_ai1/test_calc_iter2.py` | `tests_ai2/test_calc.py`, `tests_ai2/test_calc_iter2.py` |
+
+Хоёр AI-д ижил prompt өгсөн. Хоёулаа өөрсдөө тест ажиллуулаагүй — бүх ажиллуулалтыг би хийж, гаралтыг `results/`-д хадгалсан.
+
+### Эхний үр дүн (давталтын өмнө)
+
+| | Тест | Үр дүн | Line % | Branch % | Нотолгоо |
+|---|---|---|---|---|---|
+| AI 1 | 114 | 109 passed, **5 failed** | 39/39 = 100.0% | 30/30 = 100.0% | `results/pytest-ai1-before.txt`, `cov-ai1-before.json` |
+| AI 2 | 61 | 58 passed, **3 failed** | 39/39 = 100.0% | 30/30 = 100.0% | `results/pytest-ai2-before.txt`, `cov-ai2-before.json` |
+
+### Улаан тестүүдийн ангилал (спецификацитай тулгасан)
+
+| Тест | Алдааны мөр | Аль нь буруу? | Юу хийсэн |
+|---|---|---|---|
+| AI1 `test_total_score_out_of_range_raises[lab-40.01]` | `tests_ai1/test_calc.py:193` DID NOT RAISE ValueError | **Код** (спек: лаб 0-40, код `lab > 50`) | устгаагүй, `pytest.param(..., marks=XFAIL_LAB_BUG)` — `xfail(strict=True)` |
+| AI1 `test_total_score_out_of_range_raises[lab-41]` | `tests_ai1/test_calc.py:193` DID NOT RAISE | **Код** | `xfail(strict=True)` |
+| AI1 `test_total_score_out_of_range_raises[lab-45]` | `tests_ai1/test_calc.py:193` DID NOT RAISE | **Код** | `xfail(strict=True)` |
+| AI1 `test_total_score_out_of_range_raises[lab-50]` | `tests_ai1/test_calc.py:193` DID NOT RAISE | **Код** | `xfail(strict=True)` |
+| AI1 `test_total_score_lab_above_40_never_exceeds_100` | `tests_ai1/test_calc.py:215` `assert 110 <= 100` | **Код** («ҮРГЭЛЖ 0-100» зөрчигдсөн) | `xfail(strict=True)` |
+| AI2 `test_total_score_lab_above_spec_maximum_raises[41]` | `tests_ai2/test_calc.py:159` DID NOT RAISE | **Код** | `xfail(strict=True)` |
+| AI2 `test_total_score_lab_above_spec_maximum_raises[45]` | `tests_ai2/test_calc.py:159` DID NOT RAISE | **Код** | `xfail(strict=True)` |
+| AI2 `test_total_score_lab_above_spec_maximum_raises[50]` | `tests_ai2/test_calc.py:159` DID NOT RAISE | **Код** | `xfail(strict=True)` |
+| AI1 (давталт 2) `test_total_score_float_just_above_max_raises[lab]` | `tests_ai1/test_calc_iter2.py` DID NOT RAISE (lab=40.001) | **Код** | `xfail(strict=True)` (`results/pytest-ai1-iter2-red.txt`) |
+
+**Hallucination (AI-гийн хүлээлт спекийг зөрчсөн) тест олдсонгүй** — хоёр AI-гийн улаан тест бүгд кодын алдаанаас болсон тул нэг ч тестийг засаагүй, устгаагүй. Ногоон тестүүдийг мөн спекээр шүүж үзсэн (жишээ нь AI2 `scholarship(3.0, 0) == 50` — спекд «gpa>=3.0 бол 50» кредит шаардахгүй тул зөв). Жижиг тэмдэглэл: AI2 файлын эхэнд `sys.path.insert(...)` гэсэн шаардлагагүй мөр нэмсэн (`pyproject.toml`-ын `pythonpath` аль хэдийн хангадаг) — хор хөнөөлгүй тул үлдээсэн. AI1 давталт 2-т `test_total_score_invariant_never_above_100_with_lab_over_spec`-ийг ажиллуулалгүйгээр **өөрөө** `xfail(strict=True)` болгосон; strict учраас хэрэв унаагүй бол XPASS → улаан болох байсан, бодитоор xfailed гарсан тул алдааг зөв таамагласан.
+
+### Хэмжүүрээр давтах (давталт 2)
+
+Хоёр багцын эхний хамралт аль хэдийн 100% / 100% байсан тул term-missing-ийн **Missing багана хоосон** байв. Тиймээс давталтын prompt-д хамралтын хүснэгтийг өгөөд «хамралтаар илрэхгүй, спекээс үлдсэн зүйлс» (заагийн яг дээрх хүчинтэй утга, float заагууд, «үргэлж 0-100» инвариантыг max-уудын хослолоор)-ийг шинэ файлд нэмүүлсэн (`prompts/ai*.md`, Prompt 2).
+
+| | Өмнө | Дараа | Line % (өмнө → дараа) | Branch % (өмнө → дараа) |
+|---|---|---|---|---|
+| AI 1 | 114 тест | 272 тест: 263 passed, 9 xfailed | 100.0 → 100.0 | 100.0 → 100.0 |
+| AI 2 | 61 тест | 120 тест: 117 passed, 3 xfailed | 100.0 → 100.0 | 100.0 → 100.0 |
+
+(`results/cov-ai{1,2}-{before,after}.json`, `results/covpct-ai.txt`, `results/pytest-ai{1,2}-after.txt`)
+
+Давталт хамралтыг нэмээгүй (дээд хязгаар нь аль хэдийн хүрсэн) — гэхдээ AI1 алдааг шинэ float заагаар (`lab=40.001`) дахин барьсан бол AI2-ийн 59 шинэ тест бүгд ногоон: lab-ийг зөвхөн 0..40 мужид шалгасан тул алдааг дахин барьсангүй. Энэ нь хамралт ижил 100% байхад тестийн чанар (алдаа илрүүлэх чадвар) ялгаатай байж болохыг харуулна.
+
+### Аль нэг AI нуугдсан алдааг олсон уу?
+
+**Тийм — хоёулаа олсон.** AI1 нь `lab` = 40.01, 41, 45, 50 гэсэн 4 утга + «110 ≤ 100» инвариантаар, AI2 нь 41, 45, 50 гэсэн 3 утгаар олсон; хоёулаа тайландаа «спек 0-40, код `lab > 50`» гэж шууд хэлсэн. Энэ нь **зөвхөн спецификаци (docstring) өгсөн учраас** боломжтой болсон: AI хүлээлтээ кодоос биш спекээс («лаб 0-40») авч, кодтой зөрөхөд нь тест улаан болсон. Хэрэв спекгүй зөвхөн кодыг өгсөн бол AI Pynguin шиг `lab > 50`-ийг «зөв зан төлөв» гэж үзээд 50-ийг заагийн утга болгон assert хийх байсан. Мөн кодын доторх мессеж (`"Лаб 0-40 хооронд"`) нь `50`-тай зөрж байгаа нь AI-д нэмэлт сэжүүр болсон.
