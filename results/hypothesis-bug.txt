@@ -1,0 +1,59 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/battumur/Documents/F.CSA313/lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, hypothesis-6.170.36, cov-7.1.0
+collected 15 items
+
+tests_hypothesis/test_properties.py ...........F...                      [100%]
+
+=================================== FAILURES ===================================
+_______________ test_total_score_field_out_of_range_raises[lab] ________________
+
+field = 'lab'
+
+    @pytest.mark.parametrize("field", list(FIELDS))
+>   @given(data=st.data())
+                   ^^^^^^^^
+
+tests_hypothesis/test_properties.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+field = 'lab', data = data(...)
+
+    @pytest.mark.parametrize("field", list(FIELDS))
+    @given(data=st.data())
+    def test_total_score_field_out_of_range_raises(field, data):
+        """[ГЭРЭЭ] НЭГ талбарыг мужаас гадуур (доод БА дээд тал), бусдыг мужид нь
+        үүсгэхэд ValueError гарах ёстой. Талбар бүрийг тусад нь шалгана."""
+        args = {name: data.draw(in_range(hi), label=name) for name, hi in FIELDS.items()}
+        hi = FIELDS[field]
+        args[field] = data.draw(
+            st.one_of(
+                st.floats(max_value=0, exclude_max=True, allow_nan=False, allow_infinity=False),
+                st.floats(min_value=hi, max_value=hi + 100, exclude_min=True),
+            ),
+            label=f"bad_{field}",
+        )
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+E       Failing test case: test_total_score_field_out_of_range_raises(
+E           # The test always failed when commented parts were varied together.
+E           field='lab',
+E           data=data(...),
+E       )
+E       Draw 1 (att): 0.0  # or any other generated value
+E       Draw 2 (lab): 0.0  # or any other generated value
+E       Draw 3 (quiz1): 0.0  # or any other generated value
+E       Draw 4 (quiz2): 0.0  # or any other generated value
+E       Draw 5 (exam): 0.0  # or any other generated value
+E       Draw 6 (bad_lab): 41.0
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /home/battumur/Documents/F.CSA313/lab13-autogen/calc.py:64
+
+tests_hypothesis/test_properties.py:137: Failed
+=========================== short test summary info ============================
+FAILED tests_hypothesis/test_properties.py::test_total_score_field_out_of_range_raises[lab]
+========================= 1 failed, 14 passed in 2.12s =========================

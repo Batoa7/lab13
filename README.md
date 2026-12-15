@@ -61,3 +61,51 @@ python covpct.py results/cov-pynguin.json
 ### Pynguin нуугдсан алдааг олсон уу?
 
 **Үгүй.** Хамралт 97.4% / 96.7% өндөр ч нэг ч тест `lab`-ийг 40 < lab ≤ 50 мужид дамжуулаагүй бөгөөд хэрэв дамжуулсан байсан ч Pynguin одоогийн гаралтыг (жишээ нь 45) «зөв» гэж assert хийх байсан — спекгүй учраас «буруу» гэж хэлж чадахгүй. Энэ ажиллуулалтад алдаатай зан төлөвийг «зөв» гэж хадгалсан тест үүсээгүй ч, `lab`-ийн дээд заагийг ValueError-оор шалгасан тест ч байхгүй (`test_10` нь доод зааг `lab=-1020.77`). Өндөр хамралт нь «мөр бүр ажилласан» гэдгийг л харуулна; гаралт **зөв эсэхийг** баталгаажуулахгүй.
+
+---
+
+## Хэсэг B: Hypothesis — шинж чанарт суурилсан тест
+
+Файл: `tests_hypothesis/test_properties.py` — **11 шинж чанар** (parametrize-тай нийлээд 15 тест), **5 өөр төрөл**:
+
+| # | Тест | Функц | Төрөл |
+|---|---|---|---|
+| 1 | `test_letter_grade_in_valid_set` | letter_grade | гаралтын олонлог |
+| 2 | `test_letter_grade_monotonic` | letter_grade | монотон |
+| 3 | `test_letter_grade_out_of_range_raises` | letter_grade | алдааны гэрээ (доод/дээд) |
+| 4 | `test_gpa_in_range` | gpa | муж/инвариант (0..4) |
+| 5 | `test_gpa_permutation_and_duplication` | gpa | метаморф (холих, давхардуулах) |
+| 6 | `test_gpa_empty_raises` | gpa | алдааны гэрээ |
+| 7 | `test_scholarship_output_set` | scholarship | гаралтын олонлог {0,50,70,100} |
+| 8 | `test_scholarship_monotonic_in_gpa` | scholarship | монотон |
+| 9 | `test_scholarship_invalid_raises` | scholarship | алдааны гэрээ |
+| 10 | `test_total_score_valid_in_0_100_and_is_sum` | total_score | муж/инвариант + нийлбэр |
+| 11 | `test_total_score_field_out_of_range_raises[att/lab/quiz1/quiz2/exam]` | total_score | алдааны гэрээ, **талбар бүрд** |
+
+№11-д заавар ёсоор НЭГ талбарыг спекийн мужаас гадуур — доод тал (`< 0`) эсвэл дээд тал (`hi < x ≤ hi+100`) — үүсгэж, бусад дөрвийг өөрийн мужид үүсгэсэн. Таван талбарыг `parametrize`-аар тусад нь шалгадаг тул «бусад нь хүчинтэй» тохиолдол ховор болох асуудал гарахгүй.
+
+### Унасан гаралт ба сөрөг жишээ (`results/hypothesis-bug.txt`)
+
+```
+FAILED tests_hypothesis/test_properties.py::test_total_score_field_out_of_range_raises[lab]
+E       Failed: DID NOT RAISE <class 'ValueError'>
+E       Failing test case: test_total_score_field_out_of_range_raises(
+E           field='lab',
+E           data=data(...),
+E       )
+E       Draw 1 (att): 0.0  # or any other generated value
+E       Draw 2 (lab): 0.0  # or any other generated value
+E       Draw 3 (quiz1): 0.0  # or any other generated value
+E       Draw 4 (quiz2): 0.0  # or any other generated value
+E       Draw 5 (exam): 0.0  # or any other generated value
+E       Draw 6 (bad_lab): 41.0
+E           These lines were always and only run by failing test cases:
+E               .../calc.py:64
+========================= 1 failed, 14 passed in 2.12s =========================
+```
+
+Хумисан (shrink хийсэн) хамгийн жижиг сөрөг жишээ: **`total_score(att=0, lab=41.0, quiz1=0, quiz2=0, exam=0)`** → ValueError гарах ёстой байтал `41.0` буцаасан.
+
+**Спецификацитай харьцуулалт:** спекд «лаб 0-40; гадуур бол ValueError» гэсэн. Код нь `if lab < 0 or lab > 50` гэж шалгадаг (алдааны мессеж нь хүртэл «Лаб 0-40 хооронд» гэсэн хэвээр) — дээд заагийг 40-ийн оронд 50 гэж бичсэн **off-by-10 заагийн алдаа**. Үр дагавар нь 40 < lab ≤ 50 үед хүчингүй оноо хүлээн авагдаж, бүх талбар дээд утгатай үед `total_score(10, 50, 10, 10, 30) = 110` болж «буцаах утга ҮРГЭЛЖ 0-100» гэсэн инвариант ч зөрчигдөнө. Shrinking `bad_lab`-ийг 41.0 хүртэл (40-өөс хэтэрсэн хамгийн энгийн бүхэл тоо), бусад бүх талбарыг 0.0 хүртэл багасгаж, Explanation хэсэг нь `calc.py:64` (`return att + lab + ...`) мөрийг яг заасан.
+
+Анхаарах зүйл: №10 «буцаах утга 0–100» шинж нь оролтыг спекийн мужид үүсгэдэг тул энэ алдааг хэзээ ч олохгүй — шинж ногоон байгаа нь алдаагүйн баталгаа биш.
