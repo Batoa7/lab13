@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+.hypothesis/
+.coverage
+mutants/
+*.docx
+starter.zip
+.DS_Store
+.idea/
+.vscode/

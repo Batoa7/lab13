@@ -1,0 +1,13 @@
+# Лаб 13-ын тохиргоо — БҮҮ УСТГА.
+[tool.pytest.ini_options]
+# tests_*/ хавтсаас "import calc" ажиллахын тулд (үгүй бол ModuleNotFoundError: No module named 'calc')
+pythonpath = ["."]
+# tests_pynguin/, tests_ai1/, tests_ai2/-д ижил нэртэй test_calc.py байхад "import file mismatch" гарахгүй
+addopts = "--import-mode=importlib"
+
+# Нэмэлт даалгавар (mutmut 3.x): --paths-to-mutate туг байхгүй болсон, тохиргоо энд.
+# Аль багцыг шалгахаа доорх мөрөнд солиод "mutmut run", дараа нь "mutmut results".
+[tool.mutmut]
+paths_to_mutate = ["calc.py"]
+also_copy = ["tests_pynguin/", "tests_hypothesis/", "tests_ai1/", "tests_ai2/"]
+pytest_add_cli_args_test_selection = ["tests_hypothesis/"]
