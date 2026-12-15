@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/battumur/Documents/F.CSA313/lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, hypothesis-6.170.36, cov-7.1.0
+collected 434 items
+
+tests_ai1/test_calc.py ................................................. [ 11%]
+.............................................xxxx...............x        [ 26%]
+tests_ai1/test_calc_iter2.py ........................................... [ 36%]
+.....................................................................x.. [ 52%]
+........................................xxx                              [ 62%]
+tests_ai2/test_calc.py ................................................. [ 73%]
+.........xxx                                                             [ 76%]
+tests_ai2/test_calc_iter2.py ........................................... [ 86%]
+................                                                         [ 90%]
+tests_hypothesis/test_properties.py ...........x....                     [ 94%]
+tests_pynguin/test_calc.py ..........................                    [100%]
+
+======================= 421 passed, 13 xfailed in 1.18s ========================
