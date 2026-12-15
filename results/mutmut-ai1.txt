@@ -1,0 +1,45 @@
+$ # pyproject.toml [tool.mutmut]: pytest_add_cli_args_test_selection = ["tests_ai1/"]
+$ mutmut run
+
+    done in 230ms (1 files mutated, 0 ignored, 0 unmodified)
+
+    done
+
+    done
+
+    done
+Running mutation testing
+
+114.79 mutations/second
+107/107  🎉 82 🫥 0  ⏰ 0  🤔 0  🙁 25  🔇 0  🧙 0
+
+$ mutmut results --all true | awk '{print $2}' | sort | uniq -c
+     82 killed
+     25 survived
+
+$ mutmut results   # амьд үлдсэн мутантууд
+    calc.x_letter_grade__mutmut_6: survived
+    calc.x_gpa__mutmut_2: survived
+    calc.x_gpa__mutmut_3: survived
+    calc.x_gpa__mutmut_4: survived
+    calc.x_gpa__mutmut_5: survived
+    calc.x_scholarship__mutmut_9: survived
+    calc.x_scholarship__mutmut_10: survived
+    calc.x_scholarship__mutmut_11: survived
+    calc.x_scholarship__mutmut_12: survived
+    calc.x_total_score__mutmut_6: survived
+    calc.x_total_score__mutmut_7: survived
+    calc.x_total_score__mutmut_8: survived
+    calc.x_total_score__mutmut_9: survived
+    calc.x_total_score__mutmut_15: survived
+    calc.x_total_score__mutmut_16: survived
+    calc.x_total_score__mutmut_17: survived
+    calc.x_total_score__mutmut_18: survived
+    calc.x_total_score__mutmut_30: survived
+    calc.x_total_score__mutmut_31: survived
+    calc.x_total_score__mutmut_32: survived
+    calc.x_total_score__mutmut_33: survived
+    calc.x_total_score__mutmut_39: survived
+    calc.x_total_score__mutmut_40: survived
+    calc.x_total_score__mutmut_41: survived
+    calc.x_total_score__mutmut_42: survived
