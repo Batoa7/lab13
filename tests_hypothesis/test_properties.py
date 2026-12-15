@@ -8,7 +8,7 @@
   [ГЭРЭЭ]    алдааны гэрээ (хүчингүй оролт -> ValueError)
 """
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import example, given, strategies as st
 
 import calc
 
@@ -120,19 +120,39 @@ def test_total_score_valid_in_0_100_and_is_sum(att, lab, quiz1, quiz2, exam):
     assert result == pytest.approx(att + lab + quiz1 + quiz2 + exam)
 
 
-@pytest.mark.parametrize("field", list(FIELDS))
-@given(data=st.data())
-def test_total_score_field_out_of_range_raises(field, data):
+# Хүчингүй утгыг "delta"-аар үүсгэнэ: delta < 0 бол талбар = delta (доод талаас гадуур),
+# delta > 0 бол талбар = дээд зааг + delta (дээд талаас гадуур).
+bad_delta = st.one_of(
+    st.floats(max_value=0, exclude_max=True, allow_nan=False, allow_infinity=False),
+    st.floats(min_value=1e-6, max_value=100),  # 1e-6: hi + 5e-324 == hi болох float underflow-оос сэргийлнэ
+)
+
+
+@pytest.mark.parametrize("field", [
+    "att",
+    pytest.param("lab", marks=pytest.mark.xfail(
+        strict=True,
+        reason="calc.py алдаа: lab-ийн дээд заагийг 40 биш 50 гэж шалгадаг "
+               "(спек: лаб 0-40). Hypothesis-ийн сөрөг жишээ: lab=41.0")),
+    "quiz1",
+    "quiz2",
+    "exam",
+])
+@example(att=0.0, lab=0.0, quiz1=0.0, quiz2=0.0, exam=0.0, delta=1.0)  # lab=40+1=41.0 (hypothesis-bug.txt)
+@given(**{name: in_range(hi) for name, hi in FIELDS.items()}, delta=bad_delta)
+def test_total_score_field_out_of_range_raises(field, att, lab, quiz1, quiz2, exam, delta):
     """[ГЭРЭЭ] НЭГ талбарыг мужаас гадуур (доод БА дээд тал), бусдыг мужид нь
     үүсгэхэд ValueError гарах ёстой. Талбар бүрийг тусад нь шалгана."""
-    args = {name: data.draw(in_range(hi), label=name) for name, hi in FIELDS.items()}
-    hi = FIELDS[field]
-    args[field] = data.draw(
-        st.one_of(
-            st.floats(max_value=0, exclude_max=True, allow_nan=False, allow_infinity=False),
-            st.floats(min_value=hi, max_value=hi + 100, exclude_min=True),
-        ),
-        label=f"bad_{field}",
-    )
+    args = dict(att=att, lab=lab, quiz1=quiz1, quiz2=quiz2, exam=exam)
+    args[field] = delta if delta < 0 else FIELDS[field] + delta
     with pytest.raises(ValueError):
         calc.total_score(**args)
+
+
+@given(**{name: in_range(hi) for name, hi in FIELDS.items() if name != "lab"},
+       lab=st.floats(max_value=0, exclude_max=True, allow_nan=False))
+def test_total_score_lab_below_zero_raises(att, lab, quiz1, quiz2, exam):
+    """[ГЭРЭЭ] lab-ийн ДООД тал. Дээрх параметрчилсэн тестийн [lab] хувилбар xfail
+    болж @example дээрээ зогсдог тул lab < 0 салааг тусад нь шалгана."""
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
